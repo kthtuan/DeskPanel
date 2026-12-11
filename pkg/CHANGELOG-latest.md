@@ -1,15 +1,9 @@
-**Mới trong 0.14.0**
+**Mới trong 0.15.0**
 
-- Mỗi điện thoại Wi-Fi có mã riêng, xem danh sách và thu hồi từng máy trong Cài đặt → Chung → Wi-Fi.
-- Nút mở phần mềm có tham số chạy bằng quyền thường, không mang quyền admin.
-- Tự chuyển trang theo phần mềm đang dùng trên PC (ví dụ mở AutoCAD thì nhảy tới trang AutoCAD).
+- Thanh icon chuyển trang: bấm icon để đổi trang (vẫn vuốt được). Đặt ở dưới, trên, trái, phải hoặc ẩn (Cài đặt → Giao diện).
+- Theme cho từng trang: 8 mẫu có sẵn, nền màu tự chọn hoặc chuyển màu, màu thẻ và màu chữ tùy chọn.
 
-Điện thoại đã ghép trước đây vẫn dùng tiếp được, không cần quét lại.
+**New in 0.15.0**
 
-**New in 0.14.0**
-
-- Each Wi-Fi phone gets its own key; see and revoke devices in Settings → General → Wi-Fi.
-- App buttons with arguments run with normal rights, not admin.
-- Auto-switch pages by the app in use on the PC (for example AutoCAD opens the AutoCAD page).
-
-Phones paired before keep working without scanning again.
+- Page icon bar: tap an icon to switch pages (swiping still works). Place it at the bottom, top, left, right, or hide it (Settings → Appearance).
+- Per-page themes: 8 presets, custom or gradient background, custom card and text colors.
