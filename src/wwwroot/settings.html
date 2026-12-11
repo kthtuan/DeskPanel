@@ -117,6 +117,15 @@ main{flex:1;min-height:0;overflow:auto}
 .opt{border:1px solid var(--line);border-radius:9px;padding:8px 6px;text-align:center;cursor:pointer;font-size:12px;background:var(--panel2)}
 .opt .sw{height:34px;border-radius:6px;margin-bottom:5px;border:1px solid var(--line)}
 .opt.on{border-color:var(--accent);box-shadow:0 0 0 2px rgba(88,166,255,.25)}
+.opts.tbpos{grid-template-columns:repeat(5,1fr)}
+.opts.tbpos .sw{position:relative;background:#0b0d12}
+.opts.tbpos .sw b{position:absolute;background:var(--accent);opacity:.8;border-radius:2px}
+.opts.bg5{grid-template-columns:repeat(3,1fr)}
+.presets{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.preset{border:1px solid var(--line);border-radius:9px;padding:0 0 5px;cursor:pointer;font-size:11px;text-align:center;background:var(--panel2);overflow:hidden}
+.preset .sw{height:30px;display:flex;align-items:flex-end;gap:3px;padding:4px;margin-bottom:4px}
+.preset .sw i{flex:1;height:12px;border-radius:3px}
+.preset:hover{border-color:var(--accent)}
 .swatches{display:flex;gap:6px;flex-wrap:wrap}
 .swatches i{width:26px;height:26px;border-radius:50%;cursor:pointer;border:2px solid transparent}
 .swatches i.on{border-color:#fff}
@@ -232,18 +241,33 @@ dialog h2{margin:0 0 12px;font-size:17px}
 
   <!-- GIAO DIỆN -->
   <section class="view hide" id="vTheme">
+    <div style="display:flex;flex-direction:column;gap:14px;min-width:0">
+    <div class="box">
+      <h3 style="margin:0 0 8px">Thanh chuyển trang</h3>
+      <div class="f"><label class="l">Vị trí thanh icon (vẫn vuốt được như cũ)</label><div class="opts tbpos" id="tBar"></div></div>
+      <label><input id="tLabels" type="checkbox">Hiện tên trang dưới icon</label>
+      <div class="help">Icon của mỗi trang đổi ở thẻ <b>Trang &amp; widget</b> → bấm vào trang. Trang đang mở sáng theo màu nhấn của trang đó.</div>
+    </div>
     <div class="box">
       <div class="f"><label class="l">Áp dụng cho</label><select id="tScope"></select>
         <div class="help" id="tScopeHelp"></div><button id="tUnlink" class="hide" style="margin-top:6px">Dùng lại giao diện chung</button></div>
+      <div class="f"><label class="l">Mẫu giao diện</label><div class="presets" id="tPresets"></div></div>
       <div class="f"><label class="l">Màu nhấn</label>
         <div class="row"><input type="color" id="tAccent"><div class="swatches" id="swatches"></div></div></div>
       <div class="f"><label class="l">Nền</label><div class="opts" id="tBg"></div></div>
+      <div class="f" id="rowBgColor"><label class="l">Màu nền</label><input type="color" id="tBgColor"></div>
       <div class="f"><label class="l">Kiểu thẻ</label><div class="opts" id="tSf"></div></div>
+      <div class="f"><label class="l">Màu thẻ và màu chữ</label>
+        <div class="row" style="gap:14px;flex-wrap:wrap">
+          <label style="display:flex;align-items:center;gap:6px"><input type="checkbox" id="tCardOn" style="width:auto">Thẻ <input type="color" id="tCard" style="width:44px;padding:2px"></label>
+          <label style="display:flex;align-items:center;gap:6px"><input type="checkbox" id="tTextOn" style="width:auto">Chữ <input type="color" id="tText" style="width:44px;padding:2px"></label>
+        </div><div class="help">Bỏ chọn = dùng màu mặc định.</div></div>
       <div class="f"><label class="l">Bo góc</label><div class="rng"><input type="range" id="tRadius" min="0" max="32"><span id="tRadiusV"></span></div></div>
       <div class="f"><label class="l">Khoảng cách giữa các thẻ</label><div class="rng"><input type="range" id="tGap" min="0" max="24"><span id="tGapV"></span></div></div>
       <div class="f"><label class="l">Cỡ chữ</label><div class="rng"><input type="range" id="tFont" min="60" max="180" step="5"><span id="tFontV"></span></div></div>
       <div class="f"><label class="l">Số cột tối đa của widget Nhóm nút (khi rộng hết màn hình)</label><div class="rng"><input type="range" id="tCols" min="2" max="8"><span id="tColsV"></span></div></div>
       <button id="tReset">Về mặc định</button>
+    </div>
     </div>
     <div class="box">
       <div class="pvbar"><h3 style="margin:0">Xem trước</h3><span class="spacer"></span>
@@ -844,7 +868,21 @@ dialog h2{margin:0 0 12px;font-size:17px}
   window.addEventListener('resize', fitPreviews);
 
   // ---------- Giao diện ----------
-  var BG = [['aurora', 'Cực quang', 'radial-gradient(90% 80% at 75% 10%,#1a1526,#0b0d12 60%)'], ['plain', 'Tối', '#0b0d12'], ['black', 'Đen (AMOLED)', '#000']];
+  var BG = [['aurora', 'Cực quang', 'radial-gradient(90% 80% at 75% 10%,#1a1526,#0b0d12 60%)'], ['plain', 'Tối', '#0b0d12'], ['black', 'Đen (AMOLED)', '#000'],
+    ['color', 'Màu tự chọn', null], ['gradient', 'Chuyển màu', null]];
+  // Mau giao dien san: bam la ap dung cho pham vi dang chon (chung hoac mot trang)
+  var PRESETS = [
+    ['Mặc định', THEME0],
+    ['Đại dương', { accent: '#3fc8b0', background: 'gradient', bgColor: '#061a22', cardColor: '#0f2a33', surface: 'cards' }],
+    ['Rừng', { accent: '#9ccc3c', background: 'gradient', bgColor: '#0a160d', cardColor: '#132417', surface: 'cards' }],
+    ['Hoàng hôn', { accent: '#f0883e', background: 'gradient', bgColor: '#1c0f0b', cardColor: '#2b1913', surface: 'cards' }],
+    ['Hồng', { accent: '#db61a2', background: 'gradient', bgColor: '#1a0b16', cardColor: '#2a1424', surface: 'cards' }],
+    ['Tím', { accent: '#a98bfa', background: 'gradient', bgColor: '#120d22', cardColor: '#1e1733', surface: 'cards' }],
+    ['AutoCAD', { accent: '#f85149', background: 'color', bgColor: '#0e1116', cardColor: '#1a1f27', surface: 'flat', radius: 8 }],
+    ['AMOLED', { accent: '#e8ecf2', background: 'black', cardColor: '#0d0d0d', surface: 'flat' }]
+  ];
+  var TBAR = [['bottom', 'Dưới', 'left:3px;right:3px;bottom:3px;height:6px'], ['top', 'Trên', 'left:3px;right:3px;top:3px;height:6px'],
+    ['left', 'Trái', 'top:3px;bottom:3px;left:3px;width:6px'], ['right', 'Phải', 'top:3px;bottom:3px;right:3px;width:6px'], ['off', 'Ẩn (chấm)', null]];
   var SF = [['cards', 'Thẻ viền', 'rgba(22,25,33,.92)', '1px solid rgba(255,255,255,.12)'], ['flat', 'Phẳng', '#161a22', '1px solid transparent'], ['content', 'Không nền', 'transparent', '1px dashed #333']];
   // Pham vi chinh: '' = giao dien chung, con lai = id trang (giao dien rieng cua trang do)
   var tScope = '';
@@ -870,13 +908,41 @@ dialog h2{margin:0 0 12px;font-size:17px}
     function opts(box, list, key){
       box.innerHTML = '';
       list.forEach(function(o){
-        var d = el('div', 'opt' + (t[key] === o[0] ? ' on' : '')); var s = el('div', 'sw'); s.style.background = o[2];
+        var d = el('div', 'opt' + (t[key] === o[0] ? ' on' : '')); var s = el('div', 'sw');
+        var bc = t.bgColor || '#1b2a3a';
+        s.style.background = o[0] === 'color' ? bc : o[0] === 'gradient' ? 'radial-gradient(110% 90% at 80% 0%,' + (t.accent || '#58a6ff') + '55,' + bc + ' 62%)' : o[2];
         if (key === 'surface') { s.style.background = '#0b0d12'; var c = el('div'); c.style.cssText = 'margin:6px 10px;height:20px;border-radius:5px;background:' + o[2] + ';border:' + o[3]; s.appendChild(c); }
         d.appendChild(s); d.appendChild(document.createTextNode(o[1]));
-        d.onclick = function(){ change(function(){ th()[key] = o[0]; }); }; box.appendChild(d);
+        d.onclick = function(){ change(function(){ var x = th(); x[key] = o[0]; if ((o[0] === 'color' || o[0] === 'gradient') && !x.bgColor) x.bgColor = '#1b2a3a'; }); }; box.appendChild(d);
       });
     }
     opts($('tBg'), BG, 'background'); opts($('tSf'), SF, 'surface');
+    // Thanh chuyen trang (chung cho moi trang)
+    var tb = $('tBar'), pos = cfg.tabBar || 'bottom'; tb.innerHTML = '';
+    TBAR.forEach(function(o){
+      var d = el('div', 'opt' + (pos === o[0] ? ' on' : '')), sw = el('div', 'sw');
+      if (o[2]) { var b = el('b'); b.style.cssText = o[2]; sw.appendChild(b); }
+      else { var dt = el('b'); dt.style.cssText = 'left:42%;bottom:5px;width:16%;height:3px'; sw.appendChild(dt); }
+      d.appendChild(sw); d.appendChild(document.createTextNode(T(o[1])));
+      d.onclick = function(){ change(function(){ cfg.tabBar = o[0]; }); }; tb.appendChild(d);
+    });
+    $('tLabels').checked = cfg.tabLabels !== false; $('tLabels').disabled = pos === 'off';
+    // Mau giao dien
+    var pr = $('tPresets'); pr.innerHTML = '';
+    PRESETS.forEach(function(x){
+      var v = x[1], d = el('div', 'preset'), sw = el('div', 'sw');
+      var bgc = v.background === 'black' ? '#000' : v.bgColor || '#0b0d12';
+      sw.style.background = v.background === 'gradient' ? 'radial-gradient(120% 100% at 80% 0%,' + v.accent + '55,' + bgc + ' 70%)' : bgc;
+      [v.cardColor || '#161a22', v.accent].forEach(function(c){ var i = el('i'); i.style.background = c; sw.appendChild(i); });
+      d.appendChild(sw); d.appendChild(document.createTextNode(T(x[0]))); d.title = T('Áp dụng mẫu này');
+      d.onclick = function(){ change(function(){ var t0 = th(), keep = { radius: t0.radius, gap: t0.gap, fontScale: t0.fontScale };
+        var n = Object.assign(clone(THEME0), keep, clone(v)); Object.keys(t0).forEach(function(k){ delete t0[k]; }); Object.assign(t0, n); }); };
+      pr.appendChild(d);
+    });
+    var custom = t.background === 'color' || t.background === 'gradient';
+    $('rowBgColor').classList.toggle('hide', !custom); $('tBgColor').value = t.bgColor || '#0b0d12';
+    $('tCardOn').checked = !!t.cardColor; $('tCard').value = t.cardColor || '#161a22'; $('tCard').disabled = !t.cardColor;
+    $('tTextOn').checked = !!t.textColor; $('tText').value = t.textColor || '#e8ecf2'; $('tText').disabled = !t.textColor;
     $('tRadius').value = t.radius; $('tRadiusV').textContent = t.radius + ' px';
     $('tGap').value = t.gap; $('tGapV').textContent = t.gap + ' px';
     $('tFont').value = t.fontScale; $('tFontV').textContent = t.fontScale + '%';
@@ -887,6 +953,12 @@ dialog h2{margin:0 0 12px;font-size:17px}
   }
   $('tScope').onchange = function(){ tScope = this.value; renderTheme(); sendPreview(); };
   $('tUnlink').onclick = function(){ var p = scopePage(); if (p) change(function(){ delete p.theme; delete p.columns; }); };
+  $('tLabels').onchange = function(){ var v = this.checked; change(function(){ cfg.tabLabels = v; }); };
+  $('tBgColor').onchange = function(){ var v = this.value; change(function(){ th().bgColor = v; }); };
+  $('tCard').onchange = function(){ var v = this.value; change(function(){ th().cardColor = v; }); };
+  $('tText').onchange = function(){ var v = this.value; change(function(){ th().textColor = v; }); };
+  $('tCardOn').onchange = function(){ var on = this.checked; change(function(){ var x = th(); if (on) x.cardColor = $('tCard').value; else delete x.cardColor; }); };
+  $('tTextOn').onchange = function(){ var on = this.checked; change(function(){ var x = th(); if (on) x.textColor = $('tText').value; else delete x.textColor; }); };
   $('tAccent').onchange = function(){ var v = this.value; change(function(){ th().accent = v; }); };
   [['tRadius', 'radius', ' px'], ['tGap', 'gap', ' px'], ['tFont', 'fontScale', '%']].forEach(function(a){
     var r = $(a[0]);

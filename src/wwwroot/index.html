@@ -24,21 +24,51 @@ html,body{margin:0;height:100%;color:var(--text);overflow:hidden;user-select:non
   font-family:"Segoe UI",system-ui,-apple-system,Roboto,sans-serif;background:var(--bg)}
 body.bg-aurora{background:radial-gradient(90% 80% at 75% 10%,#1a1526 0%,var(--bg) 60%) fixed,var(--bg)}
 body.bg-black{--bg:#000}
-#pager{position:fixed;inset:0;bottom:30px;display:flex;transition:transform .35s cubic-bezier(.2,.8,.2,1);will-change:transform}
-.page{flex:none;width:100vw;height:100%;padding:12px 12px 4px;overflow:hidden;display:grid;gap:var(--gap);
+body.bg-gradient{background:radial-gradient(110% 90% at 80% 0%,color-mix(in srgb,var(--accent) 22%,var(--bg)) 0%,var(--bg) 62%) fixed,var(--bg)}
+#vp{position:fixed;inset:0;bottom:30px;overflow:hidden}
+#pager{position:absolute;inset:0;display:flex;transition:transform .35s cubic-bezier(.2,.8,.2,1);will-change:transform}
+.page{flex:none;width:100%;height:100%;padding:12px 12px 4px;overflow:hidden;display:grid;gap:var(--gap);
   grid-template-columns:repeat(12,minmax(0,1fr));grid-template-rows:repeat(6,minmax(0,1fr))}
-#nav{position:fixed;left:0;right:0;bottom:0;height:30px;display:flex;align-items:center;justify-content:center}
+#nav{position:fixed;left:0;right:0;bottom:0;height:30px;display:flex;align-items:center;justify-content:center;z-index:3}
 #dots{display:flex;gap:7px;align-items:center}
 #dots i{width:7px;height:7px;border-radius:4px;background:rgba(255,255,255,.22);transition:width .25s,background .25s}
 #dots i.on{width:22px;background:rgba(255,255,255,.75)}
 #pname{position:absolute;left:14px;font-size:12px;color:var(--muted);letter-spacing:.04em}
 #gear{position:absolute;right:12px;color:var(--muted);text-decoration:none;font-size:17px;padding:2px 4px}
+#tabs{display:none}
+/* Thanh icon chuyen trang: tb-bottom | tb-top | tb-left | tb-right */
+body.tb #dots,body.tb #pname{display:none}
+body.tb #tabs{display:flex;gap:4px;align-items:center;overflow:auto;scrollbar-width:none;flex:1;min-width:0;min-height:0}
+body.tb #tabs::-webkit-scrollbar{display:none}
+body.tb #nav{background:var(--bar,rgba(14,16,22,.94));border:0 solid var(--line);padding:4px 8px;gap:6px}
+body.tb #gear{position:static;flex:none}
+.tab{flex:none;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-width:52px;max-width:96px;height:100%;
+  padding:4px 8px;border:0;border-radius:12px;background:none;color:var(--muted);font:inherit;font-size:11px;transition:background .2s,color .2s}
+.tab .ti{font-size:21px;line-height:1;filter:grayscale(.6);opacity:.8;transition:filter .2s,opacity .2s}
+.tab .tl{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tab.on{color:var(--tc,var(--accent));background:color-mix(in srgb,var(--tc,var(--accent)) 18%,transparent)}
+.tab.on .ti{filter:none;opacity:1}
+.tab:active{transform:scale(.94)}
+body.tb-nolab .tab .tl{display:none}
+body.tb-bottom #nav,body.tb-top #nav{height:58px}
+body.tb-bottom.tb-nolab #nav,body.tb-top.tb-nolab #nav{height:48px}
+body.tb-bottom #nav{border-top-width:1px} body.tb-bottom #vp{bottom:58px} body.tb-bottom.tb-nolab #vp{bottom:48px}
+body.tb-top #nav{top:0;bottom:auto;border-bottom-width:1px} body.tb-top #vp{top:58px;bottom:0} body.tb-top.tb-nolab #vp{top:48px}
+body.tb-top .page{padding:8px 12px 12px}
+body.tb-left #nav,body.tb-right #nav{top:0;bottom:0;width:74px;height:auto;flex-direction:column;padding:8px 4px}
+body.tb-left.tb-nolab #nav,body.tb-right.tb-nolab #nav{width:58px}
+body.tb-left #nav{right:auto;border-right-width:1px} body.tb-right #nav{left:auto;border-left-width:1px}
+body.tb-left #tabs,body.tb-right #tabs{flex-direction:column;width:100%}
+body.tb-left .tab,body.tb-right .tab{width:100%;min-width:0;height:auto;min-height:50px;padding:6px 2px}
+body.tb-left #vp{left:74px;bottom:0} body.tb-left.tb-nolab #vp{left:58px}
+body.tb-right #vp{right:74px;bottom:0} body.tb-right.tb-nolab #vp{right:58px}
+body.tb-left .page,body.tb-right .page{padding:12px}
 .conn{width:8px;height:8px;border-radius:50%;background:var(--bad);display:inline-block;margin-right:6px;vertical-align:1px}
 body.online .conn{background:var(--ok)}
 
 .w{position:relative;min-width:0;min-height:0;overflow:hidden;border-radius:var(--radius)}
 .card{background:var(--card);border:1px solid var(--line);padding:12px 14px}
-body.sf-flat .card{border-color:transparent;background:#161a22}
+body.sf-flat .card{border-color:transparent;background:var(--cardflat,#161a22)}
 body.sf-content .card{border-color:transparent;background:transparent}
 .bare{padding:4px 8px}
 .card>*:not(.spark){position:relative;z-index:1}
@@ -162,8 +192,8 @@ body.preview #offline,body.preview #gear{display:none!important}
 </style>
 </head>
 <body class="bg-aurora sf-cards">
-<div id="pager"></div>
-<nav id="nav"><span id="pname"></span><div id="dots"></div><a id="gear" href="settings.html" title="Cài đặt">⚙</a></nav>
+<div id="vp"><div id="pager"></div></div>
+<nav id="nav"><span id="pname"></span><div id="dots"></div><div id="tabs" role="tablist"></div><a id="gear" href="settings.html" title="Cài đặt">⚙</a></nav>
 <div id="toast"></div>
 <div id="offline"><div>⚠ Mất kết nối với máy tính</div><small>Kiểm tra cáp USB và DeskPanel trên PC. Đang thử lại…</small></div>
 <script>
@@ -529,12 +559,36 @@ body.preview #offline,body.preview #gear{display:none!important}
   };
 
   // ================= Dựng trang =================
+  // #RRGGBB -> rgba voi do trong
+  function rgba(hex, a){ var n = parseInt(hex.slice(1), 16); return 'rgba(' + (n >> 16 & 255) + ',' + (n >> 8 & 255) + ',' + (n & 255) + ',' + a + ')'; }
   function applyTheme(t){
     t = t || {};
-    var r = document.documentElement.style;
+    var r = document.documentElement.style, hx = /^#[0-9a-f]{6}$/i;
     r.setProperty('--accent', t.accent || '#58a6ff'); r.setProperty('--radius', (t.radius == null ? 16 : t.radius) + 'px');
     r.setProperty('--gap', (t.gap == null ? 10 : t.gap) + 'px'); r.setProperty('--fs', (t.fontScale || 100) / 100);
-    document.body.className = document.body.className.replace(/\b(bg|sf)-\w+/g, '').trim() + ' bg-' + (t.background || 'aurora') + ' sf-' + (t.surface || 'cards');
+    var bg = t.background || 'aurora', custom = (bg === 'color' || bg === 'gradient') && hx.test(t.bgColor || '');
+    if (custom) { r.setProperty('--bg', t.bgColor); r.setProperty('--bar', rgba(t.bgColor, .94)); } else { r.removeProperty('--bg'); r.removeProperty('--bar'); }
+    if (hx.test(t.cardColor || '')) { r.setProperty('--card', rgba(t.cardColor, .92)); r.setProperty('--cardflat', t.cardColor); } else { r.removeProperty('--card'); r.removeProperty('--cardflat'); }
+    if (hx.test(t.textColor || '')) r.setProperty('--text', t.textColor); else r.removeProperty('--text');
+    var meta = document.querySelector('meta[name=theme-color]'); if (meta) meta.setAttribute('content', custom ? t.bgColor : bg === 'black' ? '#000000' : '#0b0d12');
+    document.body.className = document.body.className.replace(/\b(bg|sf)-\w+/g, '').trim() + ' bg-' + (bg === 'color' ? 'plain' : bg) + ' sf-' + (t.surface || 'cards');
+  }
+  // Thanh icon chuyen trang (vi tri theo cai dat); 'off' = cham trang nhu cu
+  function tabBarPos(){ var v = cfg && cfg.tabBar; return /^(bottom|top|left|right|off)$/.test(v || '') ? v : 'bottom'; }
+  function setupNav(){
+    var pos = tabBarPos(), b = document.body;
+    b.className = b.className.replace(/\btb(-\w+)?\b/g, '').replace(/\s+/g, ' ').trim();
+    if (pos !== 'off') { b.classList.add('tb', 'tb-' + pos); if (cfg.tabLabels === false) b.classList.add('tb-nolab'); }
+    var tabs = $('tabs'); tabs.innerHTML = '';
+    pages.forEach(function(p, i){
+      var t = el('button', 'tab'); t.type = 'button'; t.setAttribute('role', 'tab'); t.title = p.name;
+      var ac = (p.theme && p.theme.accent) || (cfg.theme && cfg.theme.accent);
+      if (ac) t.style.setProperty('--tc', ac);
+      t.appendChild(el('span', 'ti', p.icon || (p.name || '?').trim().charAt(0).toUpperCase()));
+      t.appendChild(el('span', 'tl', p.name));
+      t.onclick = function(e){ e.stopPropagation(); if (navigator.vibrate && !PREVIEW) navigator.vibrate(8); go(i); fullscreen(); };
+      tabs.appendChild(t);
+    });
   }
 
   var buildPage = null;
@@ -561,6 +615,7 @@ body.preview #offline,body.preview #gear{display:none!important}
       pager.appendChild(sec);
     });
     buildPage = null;
+    setupNav();
     var dots = $('dots'); dots.innerHTML = '';
     pages.forEach(function(p, i){ var d = el('i'); d.onclick = function(){ go(i); }; dots.appendChild(d); });
     var saved = null; try { saved = localStorage.getItem('dp.page'); } catch(e) {}
@@ -573,15 +628,17 @@ body.preview #offline,body.preview #gear{display:none!important}
     page = (i + pages.length) % pages.length;
     var pager = $('pager');
     if (instant) pager.style.transition = 'none';
-    pager.style.transform = 'translateX(' + (-page * 100) + 'vw)';
+    pager.style.transform = 'translateX(' + (-page * 100) + '%)';
     if (instant) { pager.offsetWidth; pager.style.transition = ''; }
     Array.prototype.forEach.call($('dots').children, function(d, k){ d.className = k === page ? 'on' : ''; });
+    Array.prototype.forEach.call($('tabs').children, function(d, k){ d.classList.toggle('on', k === page); d.setAttribute('aria-selected', k === page);
+      if (k === page && d.scrollIntoView) try { d.scrollIntoView({ block: 'nearest', inline: 'nearest', behavior: instant ? 'auto' : 'smooth' }); } catch(e) {} });
     $('pname').textContent = pages[page].name;
     applyTheme(themeOf(pages[page]));
     if (!PREVIEW) try { localStorage.setItem('dp.page', pages[page].id); } catch(e) {}
   }
   var sx = null, sy = 0;
-  document.addEventListener('touchstart', function(e){ sx = e.touches[0].clientX; sy = e.touches[0].clientY; }, { passive: true });
+  document.addEventListener('touchstart', function(e){ if (e.target.closest && e.target.closest('#nav')) { sx = null; return; } sx = e.touches[0].clientX; sy = e.touches[0].clientY; }, { passive: true });
   document.addEventListener('touchend', function(e){
     if (sx === null) return;
     var dx = e.changedTouches[0].clientX - sx, dy = e.changedTouches[0].clientY - sy; sx = null;
@@ -636,12 +693,13 @@ body.preview #offline,body.preview #gear{display:none!important}
     navigator.wakeLock.request('screen').then(function(l){ wakeLock = l; l.addEventListener('release', function(){ wakeLock = null; }); }).catch(function(){});
   }
   document.addEventListener('visibilitychange', function(){ if (document.visibilityState === 'visible') keepAwake(); });
-  document.addEventListener('click', function(){
+  function fullscreen(){
     if (PREVIEW) return;
     var de = document.documentElement;
     if (!document.fullscreenElement && de.requestFullscreen) de.requestFullscreen().catch(function(){});
     keepAwake();
-  });
+  }
+  document.addEventListener('click', fullscreen);
 
   // Chế độ xem trước: trang cài đặt gửi cấu hình nháp qua postMessage
   if (PREVIEW) {

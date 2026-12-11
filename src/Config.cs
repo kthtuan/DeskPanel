@@ -18,6 +18,10 @@ public sealed class PanelConfig
     public bool LanEnabled { get; set; }
     /// <summary>Dien thoai tu chuyen sang trang gan voi phan mem dang dung tren PC.</summary>
     public bool AutoPage { get; set; } = true;
+    /// <summary>Thanh icon chuyen trang: bottom | top | left | right | off (off = chi cham trang nhu cu).</summary>
+    public string TabBar { get; set; } = "bottom";
+    /// <summary>Hien ten trang duoi icon tren thanh chuyen trang.</summary>
+    public bool TabLabels { get; set; } = true;
     /// <summary>Widget AI lay % gioi han chinh thuc bang dang nhap san co cua Claude Code / Codex tren PC.</summary>
     public bool AiOnline { get; set; } = true;
     /// <summary>Da dang nhap Claude / ChatGPT tren web trong DeskPanel (cua so WebView2). Chi doi qua /api/ai/login.</summary>
@@ -63,11 +67,17 @@ public sealed class WidgetDef
 public sealed class ThemeDef
 {
     public string Accent { get; set; } = "#58a6ff";
-    public string Background { get; set; } = "aurora"; // aurora | plain | black
+    public string Background { get; set; } = "aurora"; // aurora | plain | black | color | gradient
     public string Surface { get; set; } = "cards";    // cards | flat | content
     public int Radius { get; set; } = 16;
     public int Gap { get; set; } = 10;
     public int FontScale { get; set; } = 100;
+    /// <summary>Mau nen tu chon (dung khi Background = color | gradient); null = mau toi mac dinh.</summary>
+    public string? BgColor { get; set; }
+    /// <summary>Mau nen the tu chon; null = mac dinh theo kieu the.</summary>
+    public string? CardColor { get; set; }
+    /// <summary>Mau chu tu chon; null = mac dinh.</summary>
+    public string? TextColor { get; set; }
 }
 
 /// <summary>
@@ -199,7 +209,9 @@ public sealed class ConfigStore
     static string? ValidateTheme(ThemeDef t)
     {
         if (!ColorRx.IsMatch(t.Accent ?? "")) return "Màu nhấn phải dạng #RRGGBB";
-        if (t.Background is not ("aurora" or "plain" or "black")) return "Kiểu nền không hợp lệ";
+        if (t.Background is not ("aurora" or "plain" or "black" or "color" or "gradient")) return "Kiểu nền không hợp lệ";
+        foreach (var c in new[] { t.BgColor, t.CardColor, t.TextColor })
+            if (c != null && !ColorRx.IsMatch(c)) return "Màu phải dạng #RRGGBB";
         if (t.Surface is not ("cards" or "flat" or "content")) return "Kiểu thẻ không hợp lệ";
         if (t.Radius < 0 || t.Radius > 32 || t.Gap < 0 || t.Gap > 24 || t.FontScale < 60 || t.FontScale > 180) return "Thông số giao diện ngoài giới hạn";
         return null;
@@ -207,6 +219,8 @@ public sealed class ConfigStore
 
     static string? ValidatePages(PanelConfig c)
     {
+        c.TabBar ??= "bottom";
+        if (c.TabBar is not ("bottom" or "top" or "left" or "right" or "off")) return "Vị trí thanh chuyển trang không hợp lệ";
         var terr = ValidateTheme(c.Theme ??= new ThemeDef());
         if (terr != null) return terr;
         if (c.Pages == null) return null;
